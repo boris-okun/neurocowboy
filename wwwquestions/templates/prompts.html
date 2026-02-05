@@ -1,0 +1,746 @@
+{% extends "base.html" %}
+
+{% block title %}Промпты — ЧГК База Вопросов{% endblock %}
+
+{% block extra_styles %}
+.prompts-container {
+    display: flex;
+    gap: 20px;
+}
+.prompts-list {
+    width: 300px;
+    flex-shrink: 0;
+}
+.prompt-editor {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.prompt-item {
+    background: white;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.prompt-item:hover {
+    background: #f8f9fa;
+}
+.prompt-item.active {
+    background: #e8f4fd;
+    border-left: 3px solid #3498db;
+}
+.prompt-item .name {
+    font-weight: 500;
+}
+.prompt-item .delete-btn {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    font-size: 1.2em;
+    padding: 0 5px;
+    opacity: 0.6;
+}
+.prompt-item .delete-btn:hover {
+    opacity: 1;
+}
+.new-prompt-btn {
+    width: 100%;
+    padding: 12px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-bottom: 15px;
+}
+.new-prompt-btn:hover {
+    background: #219a52;
+}
+.editor-field {
+    margin-bottom: 15px;
+}
+.editor-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+}
+.editor-field input,
+.editor-field textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1em;
+    font-family: inherit;
+}
+.editor-field textarea {
+    min-height: 300px;
+    resize: vertical;
+}
+.editor-field input:focus,
+.editor-field textarea:focus {
+    outline: none;
+    border-color: #3498db;
+}
+.save-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+}
+.save-btn:hover {
+    background: #2980b9;
+}
+.save-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+.editor-message {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 4px;
+}
+.editor-message.success {
+    background: #d4edda;
+    color: #155724;
+}
+.editor-message.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+.no-selection {
+    color: #666;
+    text-align: center;
+    padding: 50px;
+}
+.eval-controls {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.eval-controls select {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1em;
+    background: white;
+}
+.eval-controls select:focus {
+    outline: none;
+    border-color: #9b59b6;
+}
+.eval-btn {
+    background: #9b59b6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+}
+.eval-btn:hover:not(:disabled) {
+    background: #8e44ad;
+}
+.eval-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+.eval-progress {
+    margin-left: 10px;
+    color: #666;
+}
+.eval-results {
+    margin-top: 20px;
+}
+.eval-results table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 0.95em;
+}
+.eval-results th,
+.eval-results td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+.eval-results th {
+    background: #9b59b6;
+    color: white;
+    font-weight: 600;
+}
+.eval-results .tour-results {
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+.eval-results .correct {
+    color: #27ae60;
+}
+.eval-results .incorrect {
+    color: #e74c3c;
+}
+.eval-results .score {
+    font-weight: 600;
+}
+.eval-results .chevron {
+    cursor: pointer;
+    user-select: none;
+    font-size: 1.2em;
+    color: #666;
+    transition: transform 0.2s;
+}
+.eval-results .chevron:hover {
+    color: #333;
+}
+.eval-results .chevron.expanded {
+    transform: rotate(90deg);
+}
+.eval-results .details-row {
+    display: none;
+}
+.eval-results .details-row.visible {
+    display: table-row;
+}
+.eval-results .details-row td {
+    padding: 0;
+    background: #f8f9fa;
+}
+.eval-details {
+    padding: 15px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.eval-detail-item {
+    padding: 10px;
+    margin-bottom: 8px;
+    background: white;
+    border-radius: 4px;
+    border-left: 3px solid #ddd;
+}
+.eval-detail-item.correct {
+    border-left-color: #27ae60;
+}
+.eval-detail-item.incorrect {
+    border-left-color: #e74c3c;
+}
+.eval-detail-item .question-num {
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 5px;
+}
+.eval-detail-item .answer-row {
+    display: flex;
+    gap: 20px;
+    font-size: 0.95em;
+}
+.eval-detail-item .answer-label {
+    color: #666;
+    min-width: 100px;
+}
+.eval-detail-item .indicator {
+    font-size: 1.2em;
+    margin-left: auto;
+}
+{% endblock %}
+
+{% block content %}
+<h1>Промпты</h1>
+
+<div class="prompts-container">
+    <div class="prompts-list">
+        <button class="new-prompt-btn" onclick="newPrompt()">+ Новый промпт</button>
+        <div id="promptsList">
+            {% for p in prompts %}
+            <div class="prompt-item" data-id="{{ p[0] }}" data-name="{{ p[1]|e }}" data-content="{{ p[2]|e }}" onclick="selectPrompt(this)">
+                <span class="name">{{ p[1] }}</span>
+                <button class="delete-btn" onclick="deletePrompt(event, {{ p[0] }})" title="Удалить">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="prompt-editor">
+        <div id="editorContent" class="no-selection">
+            Выберите промпт для редактирования или создайте новый
+        </div>
+        <div id="editorForm" style="display: none;">
+            <input type="hidden" id="promptId">
+            <div class="editor-field">
+                <label for="promptName">Название</label>
+                <input type="text" id="promptName" placeholder="Название промпта">
+            </div>
+            <div class="editor-field">
+                <label for="promptContent">Содержимое</label>
+                <textarea id="promptContent" placeholder="Текст системного промпта..."></textarea>
+            </div>
+            <button class="save-btn" onclick="savePrompt()">Сохранить</button>
+            <div id="editorMessage"></div>
+
+            <div class="eval-controls">
+                <select id="evalModel">
+                    <option value="haiku">Haiku</option>
+                    <option value="sonnet">Sonnet</option>
+                    <option value="opus">Opus</option>
+                </select>
+                <select id="evalSet">
+                    <option value="">Выберите набор...</option>
+                </select>
+                <button class="eval-btn" onclick="runEvaluation()" id="evalBtn">Оценить</button>
+                <span class="eval-progress" id="evalProgress"></span>
+            </div>
+
+            <div class="eval-results" id="evalResults"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentPromptId = null;
+
+function selectPrompt(element) {
+    // Remove active class from all items
+    document.querySelectorAll('.prompt-item').forEach(item => item.classList.remove('active'));
+    element.classList.add('active');
+
+    currentPromptId = element.dataset.id;
+    document.getElementById('promptId').value = currentPromptId;
+    document.getElementById('promptName').value = element.dataset.name;
+    document.getElementById('promptContent').value = element.dataset.content;
+
+    document.getElementById('editorContent').style.display = 'none';
+    document.getElementById('editorForm').style.display = 'block';
+    document.getElementById('editorMessage').innerHTML = '';
+    document.getElementById('evalProgress').textContent = '';
+
+    // Load saved evaluation results for this prompt
+    loadEvalResults();
+}
+
+function newPrompt() {
+    document.querySelectorAll('.prompt-item').forEach(item => item.classList.remove('active'));
+
+    currentPromptId = null;
+    document.getElementById('promptId').value = '';
+    document.getElementById('promptName').value = '';
+    document.getElementById('promptContent').value = '';
+
+    document.getElementById('editorContent').style.display = 'none';
+    document.getElementById('editorForm').style.display = 'block';
+    document.getElementById('editorMessage').innerHTML = '';
+    document.getElementById('evalProgress').textContent = '';
+    document.getElementById('evalResults').innerHTML = '';
+}
+
+async function savePrompt() {
+    const name = document.getElementById('promptName').value.trim();
+    const content = document.getElementById('promptContent').value.trim();
+    const messageDiv = document.getElementById('editorMessage');
+
+    if (!name || !content) {
+        messageDiv.className = 'editor-message error';
+        messageDiv.textContent = 'Заполните название и содержимое';
+        return;
+    }
+
+    const isNew = !currentPromptId;
+    const url = isNew ? '/api/prompts' : `/api/prompts/${currentPromptId}`;
+    const method = isNew ? 'POST' : 'PUT';
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, content })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            messageDiv.className = 'editor-message error';
+            messageDiv.textContent = 'Ошибка: ' + data.error;
+        } else {
+            messageDiv.className = 'editor-message success';
+            messageDiv.textContent = 'Сохранено!';
+
+            // Reload page to update list
+            setTimeout(() => location.reload(), 500);
+        }
+    } catch (error) {
+        messageDiv.className = 'editor-message error';
+        messageDiv.textContent = 'Ошибка: ' + error.message;
+    }
+}
+
+async function deletePrompt(event, promptId) {
+    event.stopPropagation();
+
+    if (!confirm('Удалить этот промпт?')) return;
+
+    try {
+        await fetch(`/api/prompts/${promptId}`, { method: 'DELETE' });
+        location.reload();
+    } catch (error) {
+        alert('Ошибка при удалении: ' + error.message);
+    }
+}
+
+// Load evaluation sets into selector
+async function loadEvalSets() {
+    try {
+        const response = await fetch('/api/evaluation-sets');
+        const sets = await response.json();
+        const select = document.getElementById('evalSet');
+
+        // Clear existing options except the first one
+        select.innerHTML = '<option value="">Выберите набор...</option>';
+
+        for (const set of sets) {
+            const option = document.createElement('option');
+            option.value = set.pack_id;
+            const difficulty = set.difficulty ? ` (${set.difficulty})` : '';
+            option.textContent = set.title + difficulty;
+            select.appendChild(option);
+        }
+    } catch (error) {
+        console.error('Error loading evaluation sets:', error);
+    }
+}
+
+// Evaluate a single question
+async function evaluateQuestion(q, model, promptId) {
+    const evalResponse = await fetch('/api/evaluate-question', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            question: q.text,
+            razdatka: q.razdatka || '',
+            answer: q.answer,
+            zachet: q.zachet || '',
+            comment: q.comment || '',
+            source: q.source || '',
+            model: model,
+            prompt_id: parseInt(promptId)
+        })
+    });
+    const evalData = await evalResponse.json();
+    return {
+        index: q._index,
+        tourIndex: q._tourIndex,
+        tourNumber: q._tourNumber,
+        questionNumber: q.number,
+        questionText: q.text,
+        correctAnswer: q.answer,
+        llmAnswer: evalData.llm_answer || '',
+        correct: evalData.correct === true
+    };
+}
+
+// Run evaluation
+async function runEvaluation() {
+    const packId = document.getElementById('evalSet').value;
+    const model = document.getElementById('evalModel').value;
+    const promptId = currentPromptId;
+
+    if (!packId) {
+        alert('Выберите оценочный набор');
+        return;
+    }
+
+    if (!promptId) {
+        alert('Сначала сохраните промпт');
+        return;
+    }
+
+    const evalBtn = document.getElementById('evalBtn');
+    const progress = document.getElementById('evalProgress');
+    const resultsDiv = document.getElementById('evalResults');
+
+    evalBtn.disabled = true;
+    progress.textContent = '0%';
+
+    try {
+        // First, get all questions
+        const questionsResponse = await fetch(`/api/pack-questions/${packId}`);
+        const packData = await questionsResponse.json();
+
+        if (packData.error) {
+            progress.textContent = 'Ошибка: ' + packData.error;
+            evalBtn.disabled = false;
+            return;
+        }
+
+        // Flatten questions with indices
+        const allQuestions = [];
+        packData.tours.forEach((tour, tourIndex) => {
+            tour.questions.forEach((q, qIndex) => {
+                allQuestions.push({ ...q, _tourIndex: tourIndex, _index: qIndex, _tourNumber: tour.tour_number });
+            });
+        });
+
+        const totalQuestions = allQuestions.length;
+        const BATCH_SIZE = 6;
+
+        // Initialize results structure
+        const tourResults = packData.tours.map(tour => new Array(tour.questions.length).fill(null));
+        const evalDetails = [];
+        let processed = 0;
+        let totalCorrect = 0;
+
+        // Process in batches of 6
+        for (let i = 0; i < allQuestions.length; i += BATCH_SIZE) {
+            const batch = allQuestions.slice(i, i + BATCH_SIZE);
+
+            // Run batch in parallel
+            const results = await Promise.all(
+                batch.map(q => evaluateQuestion(q, model, promptId))
+            );
+
+            // Store results
+            for (const result of results) {
+                tourResults[result.tourIndex][result.index] = result.correct;
+                if (result.correct) totalCorrect++;
+                processed++;
+
+                // Collect details for saving
+                evalDetails.push({
+                    question_number: result.questionNumber,
+                    tour_number: result.tourNumber,
+                    question_text: result.questionText,
+                    correct_answer: result.correctAnswer,
+                    llm_answer: result.llmAnswer,
+                    is_correct: result.correct
+                });
+            }
+
+            // Update progress
+            const percent = Math.round((processed / totalQuestions) * 100 / 5) * 5;
+            progress.textContent = `${percent}%`;
+        }
+
+        // Build tour results string for storage (plain +/-)
+        const tourResultsStr = tourResults.map(answers =>
+            answers.map(correct => correct ? '+' : '-').join('')
+        ).join('|');
+
+        // Save to database
+        const saveResponse = await fetch('/api/evaluation-results', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                prompt_id: parseInt(promptId),
+                pack_id: parseInt(packId),
+                pack_title: packData.pack_title,
+                difficulty: packData.difficulty,
+                model: model,
+                total_correct: totalCorrect,
+                total_questions: totalQuestions,
+                tour_results: tourResultsStr,
+                details: evalDetails
+            })
+        });
+        const saveData = await saveResponse.json();
+
+        // Display results
+        progress.textContent = `Готово: ${totalCorrect}/${totalQuestions}`;
+
+        // Build tour results HTML
+        const tourStringsHtml = tourResults.map(answers => {
+            return answers.map(correct =>
+                correct ? '<span class="correct">+</span>' : '<span class="incorrect">-</span>'
+            ).join('');
+        }).join(' | ');
+
+        // Create new row with chevron
+        const evalId = saveData.id;
+        const newRow = `<tr data-eval-id="${evalId}">
+            <td>${escapeHtml(packData.pack_title)}</td>
+            <td>${packData.difficulty || '—'}</td>
+            <td>${escapeHtml(model)}</td>
+            <td>${saveData.created_at || 'сейчас'}</td>
+            <td class="score">${totalCorrect}/${totalQuestions}</td>
+            <td class="tour-results">${tourStringsHtml}</td>
+            <td><span class="chevron" onclick="toggleDetails(${evalId}, this)">&#9654;</span></td>
+        </tr>
+        <tr class="details-row" id="details-${evalId}">
+            <td colspan="7"><div class="eval-details" id="details-content-${evalId}"></div></td>
+        </tr>`;
+
+        // Check if table exists, if not create it
+        const existingBody = document.getElementById('evalResultsBody');
+        if (existingBody) {
+            existingBody.insertAdjacentHTML('afterbegin', newRow);
+        } else {
+            let html = '<table>';
+            html += '<thead><tr>';
+            html += '<th>Турнир</th>';
+            html += '<th>Сложность</th>';
+            html += '<th>Модель</th>';
+            html += '<th>Дата</th>';
+            html += '<th>Результат</th>';
+            html += '<th>По турам</th>';
+            html += '<th></th>';
+            html += '</tr></thead>';
+            html += '<tbody id="evalResultsBody">';
+            html += newRow;
+            html += '</tbody></table>';
+            resultsDiv.innerHTML = html;
+        }
+
+    } catch (error) {
+        progress.textContent = 'Ошибка: ' + error.message;
+    }
+
+    evalBtn.disabled = false;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Load saved evaluation results for current prompt
+async function loadEvalResults() {
+    if (!currentPromptId) return;
+
+    const resultsDiv = document.getElementById('evalResults');
+
+    try {
+        const response = await fetch(`/api/evaluation-results/${currentPromptId}`);
+        const results = await response.json();
+
+        if (results.length === 0) {
+            resultsDiv.innerHTML = '';
+            return;
+        }
+
+        let html = '<table>';
+        html += '<thead><tr>';
+        html += '<th>Турнир</th>';
+        html += '<th>Сложность</th>';
+        html += '<th>Модель</th>';
+        html += '<th>Дата</th>';
+        html += '<th>Результат</th>';
+        html += '<th>По турам</th>';
+        html += '<th></th>';
+        html += '</tr></thead>';
+        html += '<tbody id="evalResultsBody">';
+
+        for (const r of results) {
+            // Convert +/- string to colored HTML
+            const tourStringsHtml = r.tour_results.split('|').map(tour => {
+                return tour.split('').map(c =>
+                    c === '+' ? '<span class="correct">+</span>' : '<span class="incorrect">-</span>'
+                ).join('');
+            }).join(' | ');
+
+            html += `<tr data-eval-id="${r.id}">
+                <td>${escapeHtml(r.pack_title)}</td>
+                <td>${r.difficulty || '—'}</td>
+                <td>${escapeHtml(r.model)}</td>
+                <td>${r.created_at}</td>
+                <td class="score">${r.total_correct}/${r.total_questions}</td>
+                <td class="tour-results">${tourStringsHtml}</td>
+                <td><span class="chevron" onclick="toggleDetails(${r.id}, this)">&#9654;</span></td>
+            </tr>
+            <tr class="details-row" id="details-${r.id}">
+                <td colspan="7"><div class="eval-details" id="details-content-${r.id}"></div></td>
+            </tr>`;
+        }
+
+        html += '</tbody></table>';
+        resultsDiv.innerHTML = html;
+
+    } catch (error) {
+        console.error('Error loading evaluation results:', error);
+    }
+}
+
+// Toggle details view
+async function toggleDetails(evalId, chevron) {
+    const detailsRow = document.getElementById(`details-${evalId}`);
+    const contentDiv = document.getElementById(`details-content-${evalId}`);
+
+    if (detailsRow.classList.contains('visible')) {
+        // Collapse
+        detailsRow.classList.remove('visible');
+        chevron.classList.remove('expanded');
+        return;
+    }
+
+    // Expand
+    chevron.classList.add('expanded');
+    detailsRow.classList.add('visible');
+
+    // Load details if not already loaded
+    if (!contentDiv.innerHTML) {
+        contentDiv.innerHTML = '<div style="padding: 10px; color: #666;">Загрузка...</div>';
+
+        try {
+            const response = await fetch(`/api/evaluation-details/${evalId}`);
+            const details = await response.json();
+
+            if (details.length === 0) {
+                contentDiv.innerHTML = '<div style="padding: 10px; color: #666;">Нет данных</div>';
+                return;
+            }
+
+            let html = '';
+            let currentTour = null;
+
+            for (const d of details) {
+                if (d.tour_number !== currentTour) {
+                    if (currentTour !== null) {
+                        html += '</div>';
+                    }
+                    currentTour = d.tour_number;
+                    html += `<div style="margin-bottom: 10px;"><strong>Тур ${d.tour_number}</strong></div><div>`;
+                }
+
+                html += `<div class="eval-detail-item ${d.is_correct ? 'correct' : 'incorrect'}">
+                    <div class="question-num">Вопрос ${d.question_number}</div>
+                    <div class="answer-row">
+                        <span class="answer-label">Ответ LLM:</span>
+                        <span>${escapeHtml(d.llm_answer)}</span>
+                    </div>
+                    <div class="answer-row">
+                        <span class="answer-label">Правильный:</span>
+                        <span>${escapeHtml(d.correct_answer)}</span>
+                        <span class="indicator">${d.is_correct ? '<span class="correct">✓</span>' : '<span class="incorrect">✗</span>'}</span>
+                    </div>
+                </div>`;
+            }
+
+            if (currentTour !== null) {
+                html += '</div>';
+            }
+
+            contentDiv.innerHTML = html;
+
+        } catch (error) {
+            contentDiv.innerHTML = `<div style="padding: 10px; color: #c0392b;">Ошибка: ${error.message}</div>`;
+        }
+    }
+}
+
+// Load eval sets on page load
+loadEvalSets();
+</script>
+{% endblock %}

@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pack[1] }} — ЧГК База Вопросов{% endblock %}
+
+{% block extra_styles %}
+.pack-info {
+    background: white;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.eval-set-btn {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95em;
+    margin-top: 10px;
+    transition: background-color 0.2s;
+}
+.eval-set-btn:hover:not(:disabled) {
+    background: #1e8449;
+}
+.eval-set-btn.in-set {
+    background: #e74c3c;
+}
+.eval-set-btn.in-set:hover:not(:disabled) {
+    background: #c0392b;
+}
+.eval-set-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+.pack-info .date {
+    color: #666;
+    margin-bottom: 10px;
+}
+.pack-info .info {
+    color: #555;
+    white-space: pre-wrap;
+}
+.tour {
+    background: white;
+    margin-bottom: 25px;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+.tour-header {
+    background: #2c3e50;
+    color: white;
+    padding: 12px 20px;
+    font-size: 1.1em;
+    font-weight: 600;
+}
+.tour-info {
+    padding: 10px 20px;
+    background: #ecf0f1;
+    color: #555;
+    font-style: italic;
+}
+.question {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+.question:last-child {
+    border-bottom: none;
+}
+.question-number {
+    font-weight: 700;
+    color: #3498db;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+}
+.question-text {
+    margin-bottom: 15px;
+    white-space: pre-wrap;
+}
+.razdatka {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}
+.razdatka-label {
+    font-weight: 600;
+    color: #856404;
+    margin-bottom: 5px;
+}
+.answer-block {
+    background: #d4edda;
+    border: 1px solid #28a745;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
+.answer-label {
+    font-weight: 600;
+    color: #155724;
+}
+.zachet {
+    color: #155724;
+    margin-top: 5px;
+}
+.comment-block {
+    background: #e2e3e5;
+    border: 1px solid #adb5bd;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
+.comment-label {
+    font-weight: 600;
+    color: #383d41;
+    margin-bottom: 5px;
+}
+.comment-text {
+    white-space: pre-wrap;
+    color: #383d41;
+}
+.source {
+    color: #6c757d;
+    font-size: 0.9em;
+    margin-top: 10px;
+}
+.source-label {
+    font-weight: 600;
+}
+.llm-section {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #ccc;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.llm-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+}
+.model-select,
+.prompt-select {
+    padding: 8px 12px;
+    border: 1px solid #9b59b6;
+    border-radius: 4px;
+    font-size: 0.95em;
+    background: white;
+    color: #333;
+    cursor: pointer;
+}
+.prompt-select {
+    border-color: #27ae60;
+    max-width: 200px;
+}
+.model-select:focus,
+.prompt-select:focus {
+    outline: none;
+}
+.model-select:focus {
+    border-color: #8e44ad;
+}
+.prompt-select:focus {
+    border-color: #1e8449;
+}
+.llm-btn {
+    background: #9b59b6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95em;
+    flex-shrink: 0;
+    transition: background-color 0.2s;
+}
+.llm-btn:hover:not(:disabled) {
+    background: #8e44ad;
+}
+.llm-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    color: #7f8c8d;
+}
+.llm-result {
+    display: none;
+}
+.llm-result.visible {
+    display: block;
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 4px;
+}
+.llm-result.llm-loading {
+    display: flex;
+    align-items: center;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    color: #6c757d;
+}
+.llm-result.llm-answer {
+    background: #f3e5f5;
+    border: 1px solid #9b59b6;
+    color: #4a148c;
+}
+.llm-result.llm-answer .llm-label {
+    font-weight: 600;
+    color: #7b1fa2;
+    margin-bottom: 5px;
+}
+.llm-result .model-answer {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ce93d8;
+}
+.llm-result .model-answer:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.llm-result .model-name {
+    font-weight: 600;
+    color: #7b1fa2;
+}
+.eval-indicator {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 1.1em;
+}
+.eval-correct {
+    color: #27ae60;
+}
+.eval-incorrect {
+    color: #e74c3c;
+}
+.eval-pending {
+    color: #95a5a6;
+    font-size: 0.9em;
+}
+.user-answer-section {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-answer-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.95em;
+}
+.user-answer-input:focus {
+    outline: none;
+    border-color: #3498db;
+}
+.user-submit-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95em;
+    flex-shrink: 0;
+}
+.user-submit-btn:hover:not(:disabled) {
+    background: #2980b9;
+}
+.user-submit-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+.user-answer-result {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+}
+.user-answer-result .eval-indicator {
+    font-size: 1.3em;
+}
+.llm-result.llm-error {
+    background: #ffebee;
+    border: 1px solid #e53935;
+    color: #c62828;
+}
+.dots-animation {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 8px;
+}
+.dots-animation span {
+    width: 6px;
+    height: 6px;
+    background: #9b59b6;
+    border-radius: 50%;
+    animation: dotPulse 1.4s infinite ease-in-out both;
+}
+.dots-animation span:nth-child(1) { animation-delay: -0.32s; }
+.dots-animation span:nth-child(2) { animation-delay: -0.16s; }
+.dots-animation span:nth-child(3) { animation-delay: 0s; }
+@keyframes dotPulse {
+    0%, 80%, 100% {
+        transform: scale(0.4);
+        opacity: 0.4;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="header-nav">
+    <a href="{{ url_for('index') }}">&larr; К списку турниров</a>
+</div>
+
+<h1>{{ pack[1] }}{% if pack[2] and pack[2] != pack[1] %} — {{ pack[2] }}{% endif %}</h1>
+
+<div class="pack-info">
+    {% if pack[3] %}
+    <div class="date">Дата: {{ pack[3].strftime('%d.%m.%Y') }}</div>
+    {% endif %}
+    {% if pack[4] %}
+    <div class="info">{{ pack[4] }}</div>
+    {% endif %}
+    <button class="eval-set-btn {% if is_in_eval_set %}in-set{% endif %}"
+            data-pack-id="{{ pack[0] }}"
+            onclick="toggleEvalSet(this)">
+        {% if is_in_eval_set %}Удалить из оценочных наборов{% else %}Добавить в оценочные наборы{% endif %}
+    </button>
+</div>
+
+{% for tour in tours %}
+<div class="tour">
+    <div class="tour-header">
+        {% if tour.title %}
+            {{ tour.title }}
+        {% else %}
+            Тур {{ tour.number }}
+        {% endif %}
+    </div>
+
+    {% if tour.info %}
+    <div class="tour-info">{{ tour.info }}</div>
+    {% endif %}
+
+    {% for q in tour.questions %}
+    <div class="question">
+        <div class="question-number">Вопрос {{ q[0] }}</div>
+
+        {% if q[2] %}
+        <div class="razdatka">
+            <div class="razdatka-label">Раздаточный материал:</div>
+            <div>{{ q[2] }}</div>
+        </div>
+        {% endif %}
+
+        <div class="question-text">{{ q[1] }}</div>
+
+        <div class="answer-block">
+            <div class="answer-label">Ответ:</div>
+            <div>{{ q[3] }}</div>
+            {% if q[4] %}
+            <div class="zachet">Зачёт: {{ q[4] }}</div>
+            {% endif %}
+        </div>
+
+        {% if q[5] %}
+        <div class="comment-block">
+            <div class="comment-label">Комментарий:</div>
+            <div class="comment-text">{{ q[5] }}</div>
+        </div>
+        {% endif %}
+
+        {% if q[6] %}
+        <div class="source">
+            <span class="source-label">Источник:</span> {{ q[6] }}
+        </div>
+        {% endif %}
+
+        <div class="llm-section">
+            <div class="llm-controls">
+                <select class="prompt-select">
+                    {% for p in prompts %}
+                    <option value="{{ p[0] }}">{{ p[1] }}</option>
+                    {% endfor %}
+                </select>
+                <select class="model-select">
+                    <option value="haiku">Haiku</option>
+                    <option value="sonnet">Sonnet</option>
+                    <option value="opus">Opus</option>
+                    <option value="all">Все модели</option>
+                </select>
+                <button class="llm-btn"
+                        data-question="{{ q[1]|e }}"
+                        data-razdatka="{{ q[2]|e }}"
+                        data-answer="{{ q[3]|e }}"
+                        data-zachet="{{ q[4]|e }}"
+                        data-comment="{{ q[5]|e }}"
+                        data-source="{{ q[6]|e }}"
+                        onclick="askLLM(this)">
+                    Ответить с LLM
+                </button>
+            </div>
+            <div class="llm-result"></div>
+        </div>
+
+        <div class="user-answer-section">
+            <input type="text" class="user-answer-input" placeholder="Ваш ответ..."
+                   data-question="{{ q[1]|e }}"
+                   data-answer="{{ q[3]|e }}"
+                   data-zachet="{{ q[4]|e }}"
+                   data-comment="{{ q[5]|e }}"
+                   data-source="{{ q[6]|e }}"
+                   onkeypress="if(event.key==='Enter') submitUserAnswer(this)">
+            <button class="user-submit-btn" onclick="submitUserAnswer(this.previousElementSibling)">Проверить</button>
+            <div class="user-answer-result"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<script>
+async function evaluateAnswer(questionText, correctAnswer, llmAnswer, zachet, comment, source) {
+    try {
+        const response = await fetch('/api/evaluate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question: questionText,
+                correct_answer: correctAnswer,
+                llm_answer: llmAnswer,
+                zachet: zachet || '',
+                comment: comment || '',
+                source: source || ''
+            })
+        });
+        const data = await response.json();
+        return data.correct;
+    } catch (error) {
+        console.error('Evaluation error:', error);
+        return null;
+    }
+}
+
+function renderIndicator(isCorrect) {
+    if (isCorrect === null) {
+        return '<span class="eval-indicator eval-pending">?</span>';
+    }
+    return isCorrect
+        ? '<span class="eval-indicator eval-correct">✓</span>'
+        : '<span class="eval-indicator eval-incorrect">✗</span>';
+}
+
+async function askLLM(button) {
+    const questionText = button.dataset.question;
+    const razdatka = button.dataset.razdatka;
+    const correctAnswer = button.dataset.answer;
+    const zachet = button.dataset.zachet;
+    const comment = button.dataset.comment;
+    const source = button.dataset.source;
+    const controls = button.parentElement;
+    const modelSelect = controls.querySelector('.model-select');
+    const promptSelect = controls.querySelector('.prompt-select');
+    const model = modelSelect.value;
+    const promptId = promptSelect.value;
+    const resultDiv = controls.nextElementSibling;
+
+    // Disable controls and show loading animation
+    button.disabled = true;
+    modelSelect.disabled = true;
+    promptSelect.disabled = true;
+    resultDiv.className = 'llm-result llm-loading visible';
+    resultDiv.innerHTML = 'Думаю<span class="dots-animation"><span></span><span></span><span></span></span>';
+
+    try {
+        const response = await fetch('/api/answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                question: questionText,
+                razdatka: razdatka || '',
+                model: model,
+                prompt_id: parseInt(promptId)
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            resultDiv.className = 'llm-result llm-error visible';
+            resultDiv.textContent = 'Ошибка: ' + data.error;
+            button.disabled = false;
+            modelSelect.disabled = false;
+            promptSelect.disabled = false;
+        } else if (data.answers) {
+            // Multiple model responses - show with pending indicators
+            resultDiv.className = 'llm-result llm-answer visible';
+            let html = '';
+            const entries = Object.entries(data.answers);
+            for (const [modelName, answer] of entries) {
+                html += '<div class="model-answer" data-model="' + escapeHtml(modelName) + '">' +
+                        '<span class="model-name">' + escapeHtml(modelName) + ':</span> ' +
+                        escapeHtml(answer) +
+                        '<span class="eval-indicator eval-pending">...</span></div>';
+            }
+            resultDiv.innerHTML = html;
+
+            // Evaluate each answer
+            for (const [modelName, answer] of entries) {
+                if (!answer.startsWith('[ошибка:')) {
+                    const isCorrect = await evaluateAnswer(questionText, correctAnswer, answer, zachet, comment, source);
+                    const answerDiv = resultDiv.querySelector(`[data-model="${modelName}"]`);
+                    if (answerDiv) {
+                        answerDiv.querySelector('.eval-indicator').outerHTML = renderIndicator(isCorrect);
+                    }
+                }
+            }
+        } else {
+            // Single model response - show with pending indicator
+            resultDiv.className = 'llm-result llm-answer visible';
+            resultDiv.innerHTML = '<div class="llm-label">Ответ (' + escapeHtml(model) + '):</div>' +
+                                  '<div>' + escapeHtml(data.answer) +
+                                  '<span class="eval-indicator eval-pending">...</span></div>';
+
+            // Evaluate the answer
+            const isCorrect = await evaluateAnswer(questionText, correctAnswer, data.answer, zachet, comment, source);
+            resultDiv.querySelector('.eval-indicator').outerHTML = renderIndicator(isCorrect);
+        }
+    } catch (error) {
+        resultDiv.className = 'llm-result llm-error visible';
+        resultDiv.textContent = 'Ошибка: ' + error.message;
+        button.disabled = false;
+        modelSelect.disabled = false;
+        promptSelect.disabled = false;
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function submitUserAnswer(input) {
+    const userAnswer = input.value.trim();
+    if (!userAnswer) return;
+
+    const questionText = input.dataset.question;
+    const correctAnswer = input.dataset.answer;
+    const zachet = input.dataset.zachet;
+    const comment = input.dataset.comment;
+    const source = input.dataset.source;
+
+    const section = input.parentElement;
+    const submitBtn = section.querySelector('.user-submit-btn');
+    const resultDiv = section.querySelector('.user-answer-result');
+
+    // Disable controls
+    input.disabled = true;
+    submitBtn.disabled = true;
+    resultDiv.innerHTML = '<span class="eval-pending">Проверяю...</span>';
+
+    const isCorrect = await evaluateAnswer(questionText, correctAnswer, userAnswer, zachet, comment, source);
+
+    // Show result
+    if (isCorrect === true) {
+        resultDiv.innerHTML = '<span class="eval-indicator eval-correct">✓</span> Правильно!';
+        resultDiv.className = 'user-answer-result eval-correct';
+    } else if (isCorrect === false) {
+        resultDiv.innerHTML = '<span class="eval-indicator eval-incorrect">✗</span> Неправильно';
+        resultDiv.className = 'user-answer-result eval-incorrect';
+    } else {
+        resultDiv.innerHTML = '<span class="eval-indicator eval-pending">?</span> Ошибка проверки';
+        resultDiv.className = 'user-answer-result';
+    }
+
+    // Re-enable for another try
+    input.disabled = false;
+    submitBtn.disabled = false;
+}
+
+async function toggleEvalSet(button) {
+    const packId = button.dataset.packId;
+    const isInSet = button.classList.contains('in-set');
+
+    button.disabled = true;
+
+    try {
+        if (isInSet) {
+            // Remove from set
+            const response = await fetch(`/api/evaluation-sets/${packId}`, {
+                method: 'DELETE'
+            });
+            if (response.ok) {
+                button.classList.remove('in-set');
+                button.textContent = 'Добавить в оценочные наборы';
+            }
+        } else {
+            // Add to set
+            const response = await fetch('/api/evaluation-sets', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pack_id: parseInt(packId) })
+            });
+            if (response.ok) {
+                button.classList.add('in-set');
+                button.textContent = 'Удалить из оценочных наборов';
+            }
+        }
+    } catch (error) {
+        console.error('Error toggling evaluation set:', error);
+    }
+
+    button.disabled = false;
+}
+</script>
+{% endblock %}

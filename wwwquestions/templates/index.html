@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Турниры — ЧГК База Вопросов{% endblock %}
+
+{% block extra_styles %}
+.tournaments-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.tournaments-table th,
+.tournaments-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+.tournaments-table th {
+    background-color: #3498db;
+    color: white;
+    font-weight: 600;
+}
+.tournaments-table tr:hover {
+    background-color: #f8f9fa;
+}
+.tournaments-table td.date {
+    white-space: nowrap;
+    color: #666;
+}
+.tournaments-table td.questions-count {
+    text-align: center;
+    color: #666;
+}
+.tournaments-table td.complexity {
+    text-align: center;
+    color: #666;
+}
+.tournament-title {
+    font-weight: 500;
+}
+{% endblock %}
+
+{% block content %}
+<h1>Турниры</h1>
+
+<table class="tournaments-table">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Дата</th>
+            <th>Вопросов</th>
+            <th>Сложность</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in tournaments %}
+        <tr>
+            <td class="tournament-title">
+                <a href="{{ url_for('tournament', pack_id=t[0]) }}">
+                    {{ t[1] }}{% if t[2] and t[2] != t[1] %} — {{ t[2] }}{% endif %}
+                </a>
+            </td>
+            <td class="date">
+                {% if t[3] %}
+                    {{ t[3].strftime('%d.%m.%Y') }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td class="questions-count">{{ t[4] }}</td>
+            <td class="complexity">
+                {% if t[5] and t[5]|length > 0 %}
+                    {{ t[5][0] }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
